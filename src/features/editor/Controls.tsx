@@ -382,7 +382,7 @@ export const Controls: React.FC = () => {
                                     <Slider
                                         label="Min Size"
                                         valueDisplay={particles.minSize}
-                                        min="1" max="50"
+                                        min="1" max="200"
                                         value={particles.minSize}
                                         onChange={(e) => setParticles({ minSize: parseInt(e.target.value) })}
                                     />
@@ -414,7 +414,7 @@ export const Controls: React.FC = () => {
                                     <Slider
                                         label="Life Min"
                                         valueDisplay={particles.lifeMin}
-                                        min="0.1" max="2.0" step="0.1"
+                                        min="0.1" max="3.0" step="0.1"
                                         value={particles.lifeMin}
                                         onChange={(e) => setParticles({ lifeMin: parseFloat(e.target.value) })}
                                     />

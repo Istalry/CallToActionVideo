@@ -14,10 +14,13 @@ We will utilize a **Web Application** architecture hosted on GitHub Pages. This 
     -   *State Separation*: Rendering logic is pure and separated from React state (`useStore`).
     -   *Tweening*: Custom easing functions (`easings.ts`) support `Smooth` (Expo), `Elastic`, and `Bounce` curves.
     -   *Particles*: Advanced particle system supporting Gravity, Rotation, and Custom Images (via `ctx.drawImage` with rotation transforms).
--   **Video Export**: **webm-writer** (JavaScript Encoder)
-    -   *Why*: Native `VideoEncoder` alpha support is inconsistent in Electron/Chromium.
-    -   *Implementation*: Frames are rendered to an `OffscreenCanvas` and passed to `webm-writer`, which encodes them using a pure JavaScript VP8 encoder.
-    -   *Output*: `video/webm; codecs=vp8` with full alpha channel support.
+-   **Video Export**: **FFmpeg (Desktop)** / **MediaRecorder API (Web)**
+    -   *Why*: Electron provides access to a packaged FFmpeg binary, enabling high-quality lossless rendering with alpha transparency.
+    -   *Implementation (Desktop)*: The app renders frames offline to a canvas, generates PNG buffers, and feeds them frame-by-frame via stdin (`image2pipe`) into a spawned `ffmpeg` process.
+    -   *Implementation (Web)*: Falls back to the browser's native `MediaRecorder` API.
+    -   *Formats*: 
+        -   **MOV (Default)**: Apple ProRes 4444 (`prores_ks`, `-profile:v 4444`, `yuva444p10le` pixel format) for lossless transparency, perfect for professional video editors and OBS.
+        -   **WebM**: VP9 (`libvpx-vp9`, `yuva420p` pixel format) for web-compatible alpha transparency.
 -   **Desktop App**: **Electron**
     -   Wraps the web app for standalone executable generation.
     -   Uses `electron-builder` for packaging.

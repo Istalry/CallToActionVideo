@@ -4,7 +4,7 @@
 The primary goal of this project is to empower streamers (Twitch, YouTube, etc.) to create professional, animated "Call to Action" (CTA) videos directly from their browser. These videos will prompt viewers to Subscribe, Follow, Like, etc.
 
 ## Key Features
-1.  **Format Support**: Export videos in `.webm` format with transparency (alpha channel) for seamless integration into OBS/Streamlabs.
+1.  **Format Support**: Export videos in `.mov` (ProRes 4444, default on desktop) or `.webm` format with transparency (alpha channel) for seamless integration into OBS/Streamlabs and editing suites.
 2.  **Orientation**: Support for both Horizontal (16:9) and Vertical (9:16) video formats.
 3.  **Customization**:
     -   **Channel Image**: Users can upload their own avatar/logo.
@@ -26,5 +26,5 @@ A generic "Subscribe" CTA:
 
 ## Success Metrics
 -   Users can generate a video in under 2 minutes.
--   The generated WebM video plays correctly in OBS with a transparent background.
+-   The generated video (MOV or WebM) plays correctly in OBS and video editors with a transparent background.
 -   The UI feels premium and responsive.
