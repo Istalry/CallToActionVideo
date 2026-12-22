@@ -2,7 +2,9 @@
 
 The release workflow publishes the section that matches the tag as the release notes.
 
-## Unreleased
+## 1.2.1
+
+**On 1.2.0?** Choose **Update and restart** in the app. **On 1.1 or 1.0?** Download `CTA-Video-Generator-Setup-1.2.1.exe` below and run it once.
 
 ### Changed
 - **Smaller updates.** An update downloads only the parts that changed. In our test, a release that changed only the version number took about 1 MB instead of 118 MB. A new Electron version changes more. Version 1.2.0 still downloads the whole installer, so this starts one update later.

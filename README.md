@@ -33,7 +33,7 @@ A desktop and web-based tool for streamers to create professional "Call to Actio
 
 Windows may show "Windows protected your PC", because the installer has no paid code-signing certificate. Choose **More info**, then **Run anyway**.
 
-**Using version 1.0 or 1.1?** Those versions came as a zip file and cannot update themselves. Install 1.2.0 by hand once, then delete the old folder. Your saved `cta-config.json` files still work.
+**Using version 1.0 or 1.1?** Those versions came as a zip file and cannot update themselves. Install the latest version by hand once, then delete the old folder. Your saved `cta-config.json` files still work.
 
 ### Updates
 The app looks for a new version when it starts, then once a day. When it finds one, a banner offers three choices:
