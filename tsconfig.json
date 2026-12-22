@@ -9,6 +9,9 @@
     },
     {
       "path": "./electron/tsconfig.json"
+    },
+    {
+      "path": "./tests/tsconfig.json"
     }
   ]
 }

@@ -2,9 +2,11 @@ import React from 'react';
 
 interface LayoutProps {
     children: React.ReactNode;
+    /** Shown between the header and the workspace, for example an available update. */
+    notice?: React.ReactNode;
 }
 
-export const Layout: React.FC<LayoutProps> = ({ children }) => {
+export const Layout: React.FC<LayoutProps> = ({ children, notice }) => {
     return (
         <div className="h-screen overflow-hidden bg-background text-gray-100 flex flex-col">
             <header className="h-16 border-b border-gray-800 flex items-center px-6 bg-surface/50 backdrop-blur-sm z-10">
@@ -18,6 +20,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
                     {/* GitHub link removed */}
                 </div>
             </header>
+            {notice}
             <main className="flex-1 flex overflow-hidden">
                 {children}
             </main>

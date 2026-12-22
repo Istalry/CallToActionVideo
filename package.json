@@ -1,18 +1,19 @@
 {
   "name": "call-to-action-video",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.2.0",
   "type": "module",
   "main": "dist-electron/main.js",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
+    "test": "vitest run",
     "preview": "vite preview",
     "electron": "wait-on tcp:5173 && cross-env VITE_DEV_SERVER_URL=http://localhost:5173 electron .",
     "electron:dev": "concurrently -k \"cross-env BROWSER=none npm run dev\" \"npm run electron:compile_and_run\"",
     "electron:compile_and_run": "tsc -b && npm run electron",
-    "electron:build": "npm run build && tsc -p electron && electron-builder"
+    "electron:build": "npm run build && tsc -p electron && electron-builder --publish never"
   },
   "build": {
     "appId": "com.cta.generator",
@@ -22,31 +23,39 @@
     },
     "files": [
       "dist/**/*",
-      "dist-electron/**/*"
+      "dist-electron/**/*.js",
+      "!dist-electron/release/**",
+      "!node_modules/ffmpeg-static/ffmpeg.exe"
     ],
     "win": {
       "target": [
         "nsis",
         "dir"
-      ],
-      "artifactName": "${productName}-Setup-${version}.${ext}"
+      ]
     },
     "extraResources": [
       {
         "from": "node_modules/ffmpeg-static/ffmpeg.exe",
         "to": "ffmpeg.exe"
       }
+    ],
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "differentialPackage": false,
+      "artifactName": "CTA-Video-Generator-Setup-${version}.${ext}"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "Istalry",
+        "repo": "CallToActionVideo"
+      }
     ]
   },
   "dependencies": {
-    "canvas-confetti": "^1.9.4",
-    "ffmpeg-static": "^5.3.0",
-    "framer-motion": "^12.27.5",
-    "lucide-react": "^0.562.0",
-    "react": "^19.2.0",
-    "react-dom": "^19.2.0",
-    "webm-muxer": "^5.1.4",
-    "zustand": "^5.0.10"
+    "electron-updater": "^6.8.11",
+    "ffmpeg-static": "^5.3.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",
@@ -56,6 +65,7 @@
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^5.1.1",
     "autoprefixer": "^10.4.23",
+    "canvas-confetti": "^1.9.4",
     "concurrently": "^9.2.1",
     "cross-env": "^10.1.0",
     "electron": "^40.0.0",
@@ -63,12 +73,19 @@
     "eslint": "^9.39.1",
     "eslint-plugin-react-hooks": "^7.0.1",
     "eslint-plugin-react-refresh": "^0.4.24",
+    "framer-motion": "^12.27.5",
     "globals": "^16.5.0",
+    "lucide-react": "^0.562.0",
     "postcss": "^8.5.6",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
     "tailwindcss": "^3.4.17",
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.46.4",
     "vite": "^7.2.4",
-    "wait-on": "^9.0.3"
+    "vitest": "^5.1.2",
+    "wait-on": "^9.0.3",
+    "webm-muxer": "^5.1.4",
+    "zustand": "^5.0.10"
   }
 }

@@ -8,7 +8,7 @@
  * @param data - The data object to save
  * @param filename - The default filename
  */
-export const saveConfigurationToFile = (data: any, filename: string = 'cta-config.json') => {
+export const saveConfigurationToFile = (data: unknown, filename: string = 'cta-config.json') => {
     const jsonString = JSON.stringify(data, null, 2);
     const blob = new Blob([jsonString], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -26,7 +26,7 @@ export const saveConfigurationToFile = (data: any, filename: string = 'cta-confi
  * Triggers a file picker to load a JSON configuration file.
  * Returns a promise that resolves with the parsed data.
  */
-export const loadConfigurationFromFile = (): Promise<any> => {
+export const loadConfigurationFromFile = (): Promise<unknown> => {
     return new Promise((resolve, reject) => {
         const input = document.createElement('input');
         input.type = 'file';
@@ -45,7 +45,7 @@ export const loadConfigurationFromFile = (): Promise<any> => {
                     const result = event.target?.result as string;
                     const parsed = JSON.parse(result);
                     resolve(parsed);
-                } catch (error) {
+                } catch {
                     reject(new Error('Failed to parse configuration file'));
                 }
             };

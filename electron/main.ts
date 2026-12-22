@@ -3,6 +3,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawn, type ChildProcess } from 'node:child_process';
 import ffmpegPath from 'ffmpeg-static';
+import { ExportTracker } from './exportTracker.js';
+import { startUpdater } from './updater/index.js';
+import type { UpdateService } from './updater/service.js';
 
 // Define __dirname for ESM
 const __filename = fileURLToPath(import.meta.url);
@@ -15,6 +18,16 @@ const PUBLIC_PATH = app.isPackaged ? DIST_PATH : path.join(__dirname, '../public
 let mainWindow: BrowserWindow | null = null;
 let ffmpegProcess: ChildProcess | null = null;
 let currentOutputPath: string | null = null;
+
+const exportTracker = new ExportTracker();
+let updateService: UpdateService | null = null;
+
+const isRestartingForUpdate = () => updateService?.getState().status === 'restarting';
+
+/** Ends an export that will never be finished, so it does not hold back an update. */
+function cancelFfmpeg(): void {
+    ffmpegProcess?.kill();
+}
 
 function createMainWindow(): void {
     mainWindow = new BrowserWindow({
@@ -44,6 +57,7 @@ function createMainWindow(): void {
 
     mainWindow.webContents.on('render-process-gone', (_event, details) => {
         console.error('Render process gone:', details.reason);
+        cancelFfmpeg();
         if (details.reason === 'crashed' || details.reason === 'oom') {
             console.log('Reloading window in 1s...');
             setTimeout(() => {
@@ -54,13 +68,14 @@ function createMainWindow(): void {
 }
 
 // FFmpeg IPC Handlers
-// FFmpeg IPC Handlers
 ipcMain.handle('ffmpeg-start', async (_event, options: { width: number; height: number; fps: number; bitrate: number; filename: string }) => {
+    if (isRestartingForUpdate()) throw new Error('The app is restarting to install an update.');
+
     if (ffmpegProcess) {
         try {
             ffmpegProcess.stdin?.end();
             ffmpegProcess.kill();
-        } catch (e) { /* ignore */ }
+        } catch { /* ignore */ }
     }
 
     // Determine FFmpeg path based on environment
@@ -104,26 +119,39 @@ ipcMain.handle('ffmpeg-start', async (_event, options: { width: number; height: 
         outputPath
     ];
 
-    ffmpegProcess = spawn(binaryPath, args);
+    const child = spawn(binaryPath, args);
+    ffmpegProcess = child;
+    exportTracker.begin('ffmpeg');
 
-    ffmpegProcess.stderr?.on('data', (_data) => {
-        // console.error(`[FFmpeg Error]: ${_data}`); // Optional logging
+    // Read stderr so its pipe never fills up and blocks ffmpeg.
+    child.stderr.resume();
+    // Cancelling leaves unwritten frames behind. Any other write error is a real one.
+    child.stdin.on('error', (error) => {
+        if (!child.killed) throw error;
     });
 
-    ffmpegProcess.on('close', (code) => {
+    child.on('close', (code) => {
         console.log(`[Main] FFmpeg process exited with code ${code}`);
+        if (ffmpegProcess !== child) return; // a newer export replaced this one
         if (code === 0 && currentOutputPath) {
             shell.showItemInFolder(currentOutputPath);
         }
         ffmpegProcess = null;
         currentOutputPath = null;
+        exportTracker.end('ffmpeg');
     });
 });
 
 ipcMain.handle('dialog-save-path', async (_event, format: 'webm' | 'mov' = 'webm') => {
-    const { canceled, filePath } = await getSaveDialog(format);
-    if (canceled) return null;
-    return filePath;
+    if (isRestartingForUpdate()) return null;
+    exportTracker.begin('dialog');
+    try {
+        const { canceled, filePath } = await getSaveDialog(format);
+        return canceled ? null : filePath;
+    } finally {
+        // ffmpeg starts a moment after the dialog closes. Cover that gap.
+        setTimeout(() => exportTracker.end('dialog'), 1000);
+    }
 });
 
 async function getSaveDialog(format: 'webm' | 'mov') {
@@ -174,6 +202,8 @@ ipcMain.handle('ffmpeg-finish', async () => {
     });
 });
 
+ipcMain.handle('ffmpeg-cancel', () => cancelFfmpeg());
+
 app.on('window-all-closed', () => {
     if (process.platform !== 'darwin') {
         app.quit();
@@ -186,4 +216,7 @@ app.on('activate', () => {
     }
 });
 
-app.whenReady().then(createMainWindow);
+app.whenReady().then(() => {
+    updateService = startUpdater(() => mainWindow, exportTracker);
+    createMainWindow();
+});

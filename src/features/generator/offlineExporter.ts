@@ -85,7 +85,7 @@ export const exportVideoOffline = async (
             // Render to Canvas
             try {
                 renderFrame(
-                    ctx as any,
+                    ctx,
                     physicalW,
                     physicalH,
                     time,
@@ -127,6 +127,7 @@ export const exportVideoOffline = async (
 
     } catch (err) {
         console.error('[OfflineExport] Critical Error:', err);
+        await window.electron?.ffmpegCancel();
         onError(err);
     }
 };

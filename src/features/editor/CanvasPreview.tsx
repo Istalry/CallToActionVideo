@@ -12,7 +12,7 @@ export const CanvasPreview: React.FC = () => {
     const { isExporting, progress, startOfflineExport } = useOfflineExport();
 
     // Initialize render loop AND get access to loaded assets
-    const { assets } = useCanvasRender(canvasRef, isExporting) as any; // Temporary cast to fix build until hook types are perfected
+    const { getAssets } = useCanvasRender(canvasRef, isExporting);
 
     return (
         <div className="flex-1 bg-[#101010] relative flex flex-col overflow-hidden">
@@ -35,7 +35,7 @@ export const CanvasPreview: React.FC = () => {
                     </div>
                 </div>
                 <button
-                    onClick={() => !isExporting && startOfflineExport(assets)}
+                    onClick={() => !isExporting && startOfflineExport(getAssets())}
                     disabled={isExporting}
                     className={`
                 bg-primary hover:bg-primary-hover text-white px-4 py-1.5 rounded text-sm font-medium transition-colors shadow-[0_0_15px_rgba(139,92,246,0.5)] flex items-center gap-2

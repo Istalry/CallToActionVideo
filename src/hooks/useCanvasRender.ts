@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { useStore } from '../store/useStore';
-import { renderFrame, type Particle } from '../features/generator/renderLoop';
+import { renderFrame, type Particle, type RenderAssets } from '../features/generator/renderLoop';
 
 export const useCanvasRender = (
     canvasRef: React.RefObject<HTMLCanvasElement | null>,
@@ -16,18 +16,13 @@ export const useCanvasRender = (
     const particleImageRef = useRef<HTMLImageElement | null>(null);
     const scratchCanvasRef = useRef<HTMLCanvasElement | null>(null); // Ref for scratch canvas
 
-    // Force re-render when assets load
-    const [, forceUpdate] = useState({});
-
-    // Stable assets reference
-    const assets = {
+    // Read when a frame is drawn or an export starts, so it always returns the loaded images.
+    const getAssets = useCallback((): RenderAssets => ({
         image: imageRef.current,
         cursor: cursorRef.current,
         particleImage: particleImageRef.current,
         scratchCanvas: scratchCanvasRef.current
-    };
-
-
+    }), []);
 
     useEffect(() => {
         if (imageUrl) {
@@ -35,7 +30,6 @@ export const useCanvasRender = (
             img.src = imageUrl;
             img.onload = () => {
                 imageRef.current = img;
-                forceUpdate({});
             };
         } else {
             imageRef.current = null;
@@ -49,7 +43,6 @@ export const useCanvasRender = (
             img.src = state.particles.image;
             img.onload = () => {
                 particleImageRef.current = img;
-                forceUpdate({});
             };
         } else {
             particleImageRef.current = null;
@@ -62,12 +55,10 @@ export const useCanvasRender = (
         cursorImg.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHZpZXdCb3g9IjAgMCAzMiAzMiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxwYXRoIGZpbGw9IiNGRkYiIGQ9Ik0wIDBsMTEuMzcyIDI5Ljk1NiAzLjg2Ny04LjA5NCA5LjQ2NCA4LjA5NCAzLjI1NS0zLjgwNC05LjQ2Mi04LjA5NSA5LjU0Ni0xLjQ0NXoiLz48cGF0aCBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBkPSdNMCAwbDExLjM3MiAyOS45NTYgMy44NjctOC4wOTQgOS40NjQgOC4wOTQgMy4yNTUtMy44MDQtOS40NjItOC4wOTUgOS41NDYtMS40NDV6Jy8+PC9nPjwvc3ZnPg==';
         cursorImg.onload = () => {
             cursorRef.current = cursorImg;
-            forceUpdate({});
         };
 
         // Initialize scratch canvas
         scratchCanvasRef.current = document.createElement('canvas');
-        forceUpdate({});
     }, []);
 
     useEffect(() => {
@@ -110,12 +101,7 @@ export const useCanvasRender = (
                 physicalH,
                 time,
                 state,
-                {
-                    image: imageRef.current,
-                    cursor: cursorRef.current,
-                    particleImage: particleImageRef.current,
-                    scratchCanvas: scratchCanvasRef.current
-                },
+                getAssets(),
                 particlesRef,
                 globalScale
             );
@@ -130,7 +116,7 @@ export const useCanvasRender = (
         return () => {
             if (animationRef.current) cancelAnimationFrame(animationRef.current);
         };
-    }, [state, isPaused]);
+    }, [state, format, isPaused, canvasRef, getAssets]);
 
-    return { assets };
+    return { getAssets };
 };

@@ -1,0 +1,61 @@
+name: Release
+
+# Push a tag such as v1.2.0 to publish that version. See "Releasing" in README.md.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      OUT: dist-electron/release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - name: Refuse a tag that differs from package.json
+        shell: bash
+        run: node scripts/check-tag.mjs "$GITHUB_REF_NAME" release-notes.md
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+
+      - name: Build and package
+        run: npm run electron:build
+      - name: Check the package
+        shell: bash
+        run: node scripts/check-package.mjs "$OUT"
+
+      - name: Sign latest.yml
+        shell: bash
+        env:
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: node scripts/sign-release.mjs "$OUT"
+      - name: Verify the signature with the app's public key
+        shell: bash
+        run: node scripts/verify-release.mjs "$OUT"
+
+      # gh uploads into a draft and publishes it last, so no app ever sees a half-uploaded release.
+      - name: Publish the GitHub release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --verify-tag --latest \
+            --title "CTA Video Generator ${GITHUB_REF_NAME#v}" \
+            --notes-file release-notes.md \
+            "$OUT/CTA-Video-Generator-Setup-${GITHUB_REF_NAME#v}.exe" \
+            "$OUT/latest.yml" \
+            "$OUT/latest.yml.sig"

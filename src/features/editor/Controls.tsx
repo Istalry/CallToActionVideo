@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import { useStore } from '../../store/useStore';
+import { useStore, type CTAState } from '../../store/useStore';
 import { Image as ImageIcon, Palette, Settings, Sparkles, Download, Save, FolderOpen } from 'lucide-react';
 import { saveConfigurationToFile, loadConfigurationFromFile } from '../../utils/fileUtils';
 import { Section } from '../../components/ui/Section';
@@ -331,7 +331,7 @@ export const Controls: React.FC = () => {
                                         <label className="text-[10px] uppercase text-gray-500 font-bold tracking-wider">Shape</label>
                                         <select
                                             value={particles.shape}
-                                            onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setParticles({ shape: e.target.value as any })}
+                                            onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setParticles({ shape: e.target.value as CTAState['particles']['shape'] })}
                                             className="w-full bg-background border border-gray-700 rounded px-2 py-1.5 text-sm text-white focus:outline-none focus:border-primary h-[34px]"
                                         >
                                             <option value="square">Square</option>
@@ -511,7 +511,7 @@ export const Controls: React.FC = () => {
                             <label className="text-[10px] uppercase text-gray-500 font-bold tracking-wider">Resolution</label>
                             <select
                                 value={resolution}
-                                onChange={(e) => setResolution(e.target.value as any)}
+                                onChange={(e) => setResolution(e.target.value as CTAState['resolution'])}
                                 className="w-full bg-background border border-gray-700 rounded px-2 py-1.5 text-sm text-white focus:outline-none focus:border-primary h-[34px]"
                             >
                                 <option value="480p">480p (SD)</option>

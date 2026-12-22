@@ -164,15 +164,16 @@ export const useStore = create<CTAState>((set) => ({
     setSuperSampling: (ss) => set({ superSampling: ss }),
     setExportFormat: (format) => set({ exportFormat: format }),
     loadConfig: (config) => set((state) => {
-        const newState = { ...state };
+        const newState: Record<string, unknown> = { ...state };
+        const configValues: Record<string, unknown> = { ...config };
 
         // Smart merge for future-proofing
         Object.keys(newState).forEach((key) => {
             // Only update keys that exist in the current store (state)
             // This ignores obsolete keys from old config files
-            if (key in config) {
-                const configValue = (config as any)[key];
-                const stateValue = (state as any)[key];
+            if (key in configValues) {
+                const configValue = configValues[key];
+                const stateValue = newState[key] as object;
 
                 // Deep merge for specific nested objects
                 if (
@@ -181,17 +182,17 @@ export const useStore = create<CTAState>((set) => ({
                     configValue !== null &&
                     !Array.isArray(configValue)
                 ) {
-                    (newState as any)[key] = {
+                    newState[key] = {
                         ...stateValue,
                         ...configValue // Merge nested properties, missing ones use current state defaults
                     };
                 } else {
                     // Primitive values or arrays (replace completely)
-                    (newState as any)[key] = configValue;
+                    newState[key] = configValue;
                 }
             }
         });
 
-        return newState;
+        return newState as unknown as CTAState;
     }),
 }));

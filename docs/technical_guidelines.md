@@ -24,12 +24,18 @@ We will utilize a **Web Application** architecture hosted on GitHub Pages. This 
 -   **Desktop App**: **Electron**
     -   Wraps the web app for standalone executable generation.
     -   Uses `electron-builder` for packaging.
+-   **Updates**: **electron-updater**, wrapped by `electron/updater/service.ts`
+    -   The main process owns the update state. The renderer shows it and sends clicks.
+    -   Order of an update: check the signature of `latest.yml`, download, compare the installer's hash, wait for a running export, save the design, quit, install, reopen.
+    -   `electron/updater/backend.ts` is the only file that touches `electron-updater`, so tests never download anything.
 
 ## Project Structure
 ```text
 electron/          # Electron main process source
 │   ├── main.ts        # Main entry point
 │   ├── preload.ts     # Preload script (if needed)
+│   ├── exportTracker.ts # Tells the updater when an export is running
+│   ├── updater/       # One-click updates: check, signature, download, install, relaunch
 │   └── tsconfig.json  # TypeScript config for main process
 src/
 ├── components/        
@@ -38,6 +44,7 @@ src/
 │   ├── editor/        # The main editor workspace
 │   │   ├── CanvasPreview.tsx  # The visual preview
 │   │   ├── Controls.tsx       # Sidebar controls (uses ui/ components)
+│   ├── updates/       # Update banner
 │   ├── generator/     # Logic for rendering and exporting video
 │   │   ├── renderLoop.ts      # Pure function handling frame rendering
 │   │   ├── exporter.ts        # MediaRecorder logic
