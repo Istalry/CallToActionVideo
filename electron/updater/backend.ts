@@ -18,11 +18,14 @@ export function createBackend(relaunchArgs: string[]): UpdateBackend {
     updater.autoDownload = false;
     updater.autoInstallOnAppQuit = false;
     updater.allowDowngrade = false;
-    updater.disableDifferentialDownload = true; // releases carry no .blockmap
+    // Rebuild the new installer from the copy the last setup left in the updater's cache, and download
+    // only the blocks that changed. Any problem falls back to the full download.
+    updater.disableDifferentialDownload = false;
     let installerPath: string | null = null;
 
     return {
-        setFeedURL: (url) => updater.setFeedURL({ provider: 'generic', url }),
+        // GitHub's download servers answer one range per request.
+        setFeedURL: (url) => updater.setFeedURL({ provider: 'generic', url, useMultipleRangeRequest: false }),
         checkForUpdates: async () => {
             const result = await updater.checkForUpdates();
             return result?.isUpdateAvailable ? result.updateInfo.version : null;

@@ -27,6 +27,7 @@ We will utilize a **Web Application** architecture hosted on GitHub Pages. This 
 -   **Updates**: **electron-updater**, wrapped by `electron/updater/service.ts`
     -   The main process owns the update state. The renderer shows it and sends clicks.
     -   Order of an update: check the signature of `latest.yml`, download, compare the installer's hash, wait for a running export, save the design, quit, install, reopen.
+    -   Partial downloads: `electron-updater` rebuilds the new installer from the copy that the last setup left in its cache. It falls back to the full download on any mismatch. `electron/installer.nsh` keeps that cache clean.
     -   `electron/updater/backend.ts` is the only file that touches `electron-updater`, so tests never download anything.
 
 ## Project Structure

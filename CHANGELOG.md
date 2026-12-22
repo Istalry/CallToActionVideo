@@ -2,6 +2,13 @@
 
 The release workflow publishes the section that matches the tag as the release notes.
 
+## Unreleased
+
+### Changed
+- **Smaller updates.** An update downloads only the parts that changed. In our test, a release that changed only the version number took about 1 MB instead of 118 MB. A new Electron version changes more. Version 1.2.0 still downloads the whole installer, so this starts one update later.
+- For this, the app keeps its last installer on disk, which takes up to about 240 MB. Uninstalling the app removes it.
+- The installer itself grows from 109 MB to 118 MB, because each file is now compressed on its own.
+
 ## 1.2.0
 
 **Coming from 1.1 or 1.0? Install this version by hand once.** Download `CTA-Video-Generator-Setup-1.2.0.exe` below and run it. Later versions install from inside the app.

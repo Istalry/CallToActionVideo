@@ -44,6 +44,10 @@ The app looks for a new version when it starts, then once a day. When it finds o
 
 An update never interrupts an export: it waits until the export finishes. The app also refuses any release that is not signed with this project's key.
 
+An update downloads only the parts that changed. For this, the app keeps its last installer in `%LOCALAPPDATA%\call-to-action-video-updater`, which takes up to about 240 MB. If that copy is missing or damaged, the app downloads the whole installer. Uninstalling the app removes the folder.
+
+Version 1.2.0 always downloads the whole installer, so small downloads start one update later.
+
 A copy that you built or unpacked yourself cannot update itself. Its banner offers only **View release**.
 
 ### For Developers
@@ -87,7 +91,15 @@ Push a `v*` tag to publish a version. Ordinary pushes only run the checks.
     git push origin v1.3.0
     ```
 
-The [release workflow](.github/workflows/release.yml) stops if the tag differs from `package.json`. Otherwise it builds, signs and checks the installer, then publishes it with `latest.yml` and `latest.yml.sig`. Never move a published tag: release the next patch version instead.
+The [release workflow](.github/workflows/release.yml) stops if the tag differs from `package.json`. Otherwise it builds, signs and checks the installer, then publishes it with three more files:
+
+| File | Purpose |
+| :--- | :--- |
+| `latest.yml` | Names the version, the installer and its hash. |
+| `latest.yml.sig` | Proves that this project made `latest.yml`. |
+| `<installer>.exe.blockmap` | Lets an update download only the parts that changed. |
+
+**Keep the files of old releases.** The next update also reads the block map of the version it replaces. Never move a published tag: release the next patch version instead.
 
 ### Signing key
 The `UPDATE_SIGNING_KEY` repository secret holds the private Ed25519 key. The matching public key is in `electron/updater/signature.ts`.
@@ -97,7 +109,7 @@ The `UPDATE_SIGNING_KEY` repository secret holds the private Ed25519 key. The ma
 To check downloaded release files, put them in one folder and run `node scripts/verify-release.mjs <folder>`.
 
 ### Test an update without a release
-Start an installed copy with `--update-feed=http://127.0.0.1:<port>`. The app then reads `latest.yml`, `latest.yml.sig` and the installer from that local server. It accepts only loopback addresses and still checks the signature.
+Start an installed copy with `--update-feed=http://127.0.0.1:<port>`. The app then reads `latest.yml`, `latest.yml.sig`, the block maps and the installer from that local server. It accepts only loopback addresses and still checks the signature.
 
 ## Usage
 

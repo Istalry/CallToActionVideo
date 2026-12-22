@@ -57,5 +57,6 @@ jobs:
             --title "CTA Video Generator ${GITHUB_REF_NAME#v}" \
             --notes-file release-notes.md \
             "$OUT/CTA-Video-Generator-Setup-${GITHUB_REF_NAME#v}.exe" \
+            "$OUT/CTA-Video-Generator-Setup-${GITHUB_REF_NAME#v}.exe.blockmap" \
             "$OUT/latest.yml" \
             "$OUT/latest.yml.sig"

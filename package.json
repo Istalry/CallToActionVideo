@@ -42,7 +42,8 @@
     "nsis": {
       "oneClick": true,
       "perMachine": false,
-      "differentialPackage": false,
+      "differentialPackage": true,
+      "include": "electron/installer.nsh",
       "artifactName": "CTA-Video-Generator-Setup-${version}.${ext}"
     },
     "publish": [

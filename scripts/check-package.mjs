@@ -3,6 +3,7 @@
 import asar from '@electron/asar';
 import fs from 'node:fs';
 import path from 'node:path';
+import { gunzipSync } from 'node:zlib';
 
 const releaseDir = process.argv[2];
 const resources = path.join(releaseDir, 'win-unpacked', 'resources');
@@ -27,6 +28,16 @@ const setup = /^path:\s*(.+)$/m.exec(manifest)?.[1].trim();
 expect(/^version:\s*(\S+)/m.exec(manifest)?.[1] === version, `latest.yml is not for version ${version}`);
 expect(setup && fs.existsSync(path.join(releaseDir, setup)), `latest.yml names a missing file: ${setup}`);
 expect(!/\s/.test(setup ?? ''), `The installer name contains a space, which GitHub would rename: ${setup}`);
+
+// The next update compares this map with its own to find the blocks to download.
+const blockMap = path.join(releaseDir, `${setup}.blockmap`);
+if (fs.existsSync(blockMap)) {
+    const { sizes } = JSON.parse(gunzipSync(fs.readFileSync(blockMap)).toString('utf8')).files[0];
+    const mapped = sizes.reduce((total, size) => total + size, 0);
+    expect(mapped === fs.statSync(path.join(releaseDir, setup)).size, `${setup}.blockmap describes another installer`);
+} else {
+    problems.push(`${setup}.blockmap is missing`);
+}
 
 if (problems.length) throw new Error(problems.join('\n'));
 const megabytes = (file) => `${(fs.statSync(file).size / 1e6).toFixed(1)} MB`;
